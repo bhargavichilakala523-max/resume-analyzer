@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      max-width: 600px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+    input[type="file"] {
+      margin-bottom: 20px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button {
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #result {
+      margin-top: 20px;
+      white-space: pre-wrap;
+      background-color: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Resume Analyzer</h1>
+    <form id="uploadForm">
+      <input type="file" id="resume" name="resume" accept=".pdf" required>
+      <button type="submit">Analyze Resume</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('resume', document.getElementById('resume').files[0]);
+
+      try {
+        const response = await fetch('/analyze', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          const resultDiv = document.getElementById('result');
+          resultDiv.innerHTML = `
+            <h2>Resume Analysis Report</h2>
+            <p><strong>Domain:</strong> ${data.domain}</p>
+            <p><strong>Extracted Skills:</strong></p>
+            <ul>
+              ${data.skills.map(skill => `<li>${skill}</li>`).join('')}
+            </ul>
+            <p><strong>Strengths:</strong></p>
+            <ul>
+              ${data.strengths.map(strength => `<li>${strength}</li>`).join('')}
+            </ul>
+            <p><strong>Weaknesses / Gaps:</strong></p>
+            <ul>
+              ${data.weaknesses.map(weakness => `<li>${weakness}</li>`).join('')}
+            </ul>
+            <p><strong>Suggested Improvements:</strong></p>
+            <ul>
+              ${data.improvements.map(improvement => `<li>${improvement}</li>`).join('')}
+            </ul>
+            <p><strong>Summary:</strong> ${data.summary_message}</p>
+          `;
+        } else {
+          document.getElementById('result').innerHTML = `<p>Error: ${data.error}</p>`;
+        }
+      } catch (error) {
+        document.getElementById('result').innerHTML = `<p>Error: ${error.message}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
